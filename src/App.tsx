@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
+import { PayPalScriptProvider } from "@paypal/react-paypal-js";
 import { Navbar, Footer } from './components/Layout';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
@@ -8,6 +9,16 @@ import ProductDetail from './pages/ProductDetail';
 import About from './pages/About';
 import Shipping from './pages/Shipping';
 import Contact from './pages/Contact';
+import Checkout from './pages/Checkout';
+import Admin from './pages/Admin';
+import Chatbot from './components/Chatbot';
+
+const paypalOptions = {
+  clientId: import.meta.env.VITE_PAYPAL_CLIENT_ID?.trim() || "sb",
+  currency: "USD",
+  intent: "capture",
+  components: "buttons"
+};
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -32,9 +43,16 @@ export default function App() {
               <Route path="/about" element={<About />} />
               <Route path="/shipping" element={<Shipping />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/checkout" element={
+                <PayPalScriptProvider options={paypalOptions}>
+                  <Checkout />
+                </PayPalScriptProvider>
+              } />
+              <Route path="/admin" element={<Admin />} />
             </Routes>
           </main>
           <Footer />
+          <Chatbot />
         </div>
       </CartProvider>
     </BrowserRouter>

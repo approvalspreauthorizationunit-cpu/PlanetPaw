@@ -26,7 +26,7 @@ export default function About() {
           <div className="space-y-6">
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-gray-900">Our Story</h2>
             <p className="text-lg text-gray-700 leading-relaxed font-serif italic">
-              PlanetPaw was born from a simple frustration: why is it so hard to find everyday products that are both beautiful and kind to the Earth?
+              Natural was born from a simple frustration: why is it so hard to find everyday products that are both beautiful and kind to the Earth?
             </p>
             <p className="text-lg text-gray-700 leading-relaxed">
               We set out to change that — curating eco-friendly alternatives that don't compromise on quality or style. Every product we sell is chosen with one question in mind: <strong>Is this better for people and the planet?</strong>

@@ -104,12 +104,13 @@ export default function CartDrawer() {
             <p className="text-sm text-gray-500 mb-6 flex items-center gap-1">
               🌍 Eco-friendly shipping calculated at checkout
             </p>
-            <button 
-              className="w-full py-4 bg-green-dark text-white rounded-full font-medium text-lg hover:bg-[#1a3a0a] transition-colors shadow-lg hover:shadow-xl"
-              onClick={() => alert("This is a demo! In production, this would open Payoneer.")}
+            <Link 
+              to="/checkout"
+              onClick={() => setIsCartOpen(false)}
+              className="w-full inline-block text-center py-4 bg-green-dark text-white rounded-full font-medium text-lg hover:bg-[#1a3a0a] transition-colors shadow-lg hover:shadow-xl"
             >
               Proceed to Checkout
-            </button>
+            </Link>
           </div>
         )}
       </div>

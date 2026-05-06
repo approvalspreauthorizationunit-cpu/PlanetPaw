@@ -1,16 +1,46 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { products } from '../data/products';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../lib/firebase';
+import { toFrontendProduct, DropProduct } from '../lib/DropShippingService';
+import { Product } from '../data/products';
 import { useCart } from '../context/CartContext';
 import { ChevronRight, Star, Minus, Plus, ShoppingCart, Leaf } from 'lucide-react';
 
 export default function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const product = products.find(p => p.id === Number(id));
+  const [product, setProduct] = useState<Product | null>(null);
+  const [loading, setLoading] = useState(true);
   const { addToCart } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('description');
+  const [activeImage, setActiveImage] = useState<string | null>(null);
+
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const minSwipeDistance = 50;
+
+  useEffect(() => {
+    if (!id) return;
+    getDoc(doc(db, 'products', id)).then(docSnap => {
+      if (docSnap.exists()) {
+        const data = docSnap.data() as DropProduct;
+        const frontendProd = toFrontendProduct({ ...data, id: docSnap.id }) as any;
+        setProduct(frontendProd);
+        if (frontendProd.images && frontendProd.images.length > 0) {
+          setActiveImage(frontendProd.images[0]);
+        } else {
+          setActiveImage(frontendProd.image);
+        }
+      }
+      setLoading(false);
+    });
+  }, [id]);
+
+  if (loading) {
+    return <div className="pt-32 pb-24 text-center min-h-[60vh]">Loading...</div>;
+  }
 
   if (!product) {
     return (
@@ -21,8 +51,39 @@ export default function ProductDetail() {
     );
   }
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+    
+    const validImages = product.images?.filter(Boolean) || [product.image];
+    if (validImages.length <= 1) return;
+
+    let currentIndex = validImages.indexOf(activeImage || product.image);
+    if (currentIndex === -1) currentIndex = 0;
+
+    if (isLeftSwipe) {
+      setActiveImage(validImages[(currentIndex + 1) % validImages.length]);
+      setActiveTab('description');
+    }
+    if (isRightSwipe) {
+      setActiveImage(validImages[currentIndex === 0 ? validImages.length - 1 : currentIndex - 1]);
+      setActiveTab('description');
+    }
+  };
+
   const handleAdd = () => {
-    addToCart(product.id, quantity);
+    addToCart(product, quantity);
   };
 
   return (
@@ -41,7 +102,12 @@ export default function ProductDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 mb-16">
         {/* Left: Images */}
         <div className="space-y-4">
-          <div className="aspect-square rounded-2xl overflow-hidden bg-white border border-gray-100 relative">
+          <div 
+            className="aspect-square rounded-2xl overflow-hidden bg-white border border-gray-100 relative group"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
             {product.badge && (
               <div className={`absolute top-6 left-6 px-4 py-1.5 rounded-full text-sm font-bold text-white shadow-sm z-10
                 ${product.badge === 'Best Seller' ? 'bg-green-mid' : 
@@ -49,23 +115,42 @@ export default function ProductDetail() {
                 {product.badge}
               </div>
             )}
-            <img 
-              src={product.image} 
-              alt={product.name} 
-              className="w-full h-full object-cover origin-center hover:scale-105 transition-transform duration-700"
-            />
+            {product.video && activeTab === 'video' ? (
+              <video 
+                src={product.video} 
+                className="w-full h-full object-cover" 
+                controls 
+                autoPlay 
+                muted 
+              />
+            ) : (
+              <img 
+                src={activeTab === 'video' ? product.image : (activeImage || product.image)} 
+                alt={product.name} 
+                className="w-full h-full object-cover origin-center hover:scale-105 transition-transform duration-700"
+              />
+            )}
           </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="aspect-square rounded-xl overflow-hidden border-2 border-green-mid opacity-100 cursor-pointer">
-               <img src={product.image} alt="thumbnail" className="w-full h-full object-cover" />
-            </div>
-            {/* Placeholders for additional thumbnails */}
-            <div className="aspect-square rounded-xl overflow-hidden border border-gray-200 opacity-60 cursor-pointer hover:opacity-100 bg-gray-50 flex items-center justify-center text-gray-300">
-               <Leaf className="w-8 h-8" />
-            </div>
-            <div className="aspect-square rounded-xl overflow-hidden border border-gray-200 opacity-60 cursor-pointer hover:opacity-100 bg-gray-50 flex items-center justify-center text-gray-300">
-               <Leaf className="w-8 h-8" />
-            </div>
+          <div className="grid grid-cols-5 gap-4">
+            {product.images?.filter(Boolean).map((img, idx) => (
+              <div 
+                key={idx} 
+                onClick={() => { setActiveImage(img); setActiveTab('description'); }}
+                className={`aspect-square rounded-xl overflow-hidden border-2 cursor-pointer 
+                  ${activeImage === img && activeTab !== 'video' ? 'border-green-mid opacity-100' : 'border-transparent opacity-60 hover:opacity-100 hover:border-gray-300'}`}
+              >
+                <img src={img} alt={`thumbnail ${idx}`} className="w-full h-full object-cover" />
+              </div>
+            ))}
+            {product.video && (
+              <div 
+                onClick={() => setActiveTab('video')}
+                className={`aspect-square rounded-xl overflow-hidden border-2 flex items-center justify-center bg-gray-900 text-white cursor-pointer 
+                  ${activeTab === 'video' ? 'border-green-mid opacity-100' : 'border-transparent opacity-60 hover:opacity-100 hover:border-gray-500'}`}
+              >
+                <span className="font-bold text-xs">VIDEO</span>
+              </div>
+            )}
           </div>
         </div>
 

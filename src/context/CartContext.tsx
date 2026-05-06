@@ -7,9 +7,10 @@ export interface CartItem extends Product {
 
 interface CartContextType {
   cart: CartItem[];
-  addToCart: (productId: number, quantity?: number) => void;
-  removeFromCart: (productId: number) => void;
-  updateQuantity: (productId: number, quantity: number) => void;
+  addToCart: (product: any, quantity?: number) => void;
+  removeFromCart: (productId: any) => void;
+  updateQuantity: (productId: any, quantity: number) => void;
+  clearCart: () => void;
   cartCount: number;
   cartTotal: string;
   isCartOpen: boolean;
@@ -40,15 +41,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setTimeout(() => setToast(null), 2500);
   };
 
-  const addToCart = (productId: number, quantity = 1) => {
-    const product = products.find((p) => p.id === productId);
+  const clearCart = () => setCart([]);
+
+  const addToCart = (product: any, quantity = 1) => {
     if (!product) return;
 
     setCart((prevCart) => {
-      const existing = prevCart.find((item) => item.id === productId);
+      const existing = prevCart.find((item) => String(item.id) === String(product.id));
       if (existing) {
         return prevCart.map((item) =>
-          item.id === productId
+          String(item.id) === String(product.id)
             ? { ...item, quantity: item.quantity + quantity }
             : item
         );
@@ -61,14 +63,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setIsCartOpen(true);
   };
 
-  const removeFromCart = (productId: number) => {
-    setCart((prevCart) => prevCart.filter((item) => item.id !== productId));
+  const removeFromCart = (productId: any) => {
+    setCart((prevCart) => prevCart.filter((item) => String(item.id) !== String(productId)));
   };
 
-  const updateQuantity = (productId: number, quantity: number) => {
+  const updateQuantity = (productId: any, quantity: number) => {
     setCart((prevCart) =>
       prevCart.map((item) =>
-        item.id === productId ? { ...item, quantity: Math.max(1, quantity) } : item
+        String(item.id) === String(productId) ? { ...item, quantity: Math.max(1, quantity) } : item
       )
     );
   };
@@ -85,6 +87,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         addToCart,
         removeFromCart,
         updateQuantity,
+        clearCart,
         cartCount,
         cartTotal,
         isCartOpen,

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { ShoppingBag, Menu, X, Leaf } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ShoppingBag, Menu, X, ArrowLeft } from 'lucide-react';
+import NaturalLogo from './NaturalLogo';
 import { useCart } from '../context/CartContext';
 import CartDrawer from './CartDrawer';
 
@@ -9,6 +10,7 @@ export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { cartCount, setIsCartOpen } = useCart();
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -38,11 +40,24 @@ export function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
             
-            {/* Logo */}
-            <Link to="/" className={`flex items-center gap-2 group shrink-0 text-green-dark`}>
-              <Leaf className="w-6 h-6 group-hover:rotate-12 transition-transform" />
-              <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight">PlanetPaw</span>
-            </Link>
+            <div className="flex items-center gap-4">
+              {/* Back Button */}
+              {!isHome && (
+                <button 
+                  onClick={() => navigate(-1)} 
+                  className="p-1.5 md:p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-700"
+                  aria-label="Go back"
+                >
+                  <ArrowLeft className="w-5 h-5 md:w-6 md:h-6" />
+                </button>
+              )}
+
+              {/* Logo */}
+              <Link to="/" className={`flex items-center gap-2 group shrink-0 text-green-dark`}>
+                <NaturalLogo className="w-6 h-6 group-hover:rotate-180 transition-transform duration-700" />
+                <span className="font-serif text-xl sm:text-2xl font-bold tracking-tighter uppercase">Natural</span>
+              </Link>
+            </div>
 
             {/* Desktop Nav */}
             <div className="hidden md:flex items-center space-x-8 font-medium">
@@ -90,7 +105,7 @@ export function Navbar() {
         <div className="fixed inset-0 z-40 bg-white md:hidden flex flex-col px-6 py-8">
           <div className="flex justify-between items-center mb-12">
             <span className="font-serif text-2xl font-bold text-green-dark flex items-center gap-2">
-               <Leaf className="w-6 h-6" /> PlanetPaw
+               <NaturalLogo className="w-6 h-6" /> NATURAL
             </span>
             <button onClick={() => setIsMobileMenuOpen(false)} className="p-2">
               <X className="w-8 h-8 text-gray-800" />
@@ -119,8 +134,8 @@ export function Footer() {
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
         <div className="col-span-1 md:col-span-1">
           <Link to="/" className="flex items-center gap-2 text-green-dark mb-4">
-            <Leaf className="w-6 h-6" />
-            <span className="font-serif text-2xl font-bold">PlanetPaw</span>
+            <NaturalLogo className="w-6 h-6" />
+            <span className="font-serif text-2xl font-bold uppercase tracking-tighter">Natural</span>
           </Link>
           <p className="text-sm">A Small Choices Create A Better World.</p>
         </div>
@@ -166,7 +181,7 @@ export function Footer() {
       </div>
       
       <div className="max-w-7xl mx-auto border-t border-gray-100 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-        <p className="text-sm">© {new Date().getFullYear()} PlanetPaw. All rights reserved.</p>
+        <p className="text-sm">© {new Date().getFullYear()} Natural. All rights reserved.</p>
         <p className="text-sm font-medium flex items-center gap-2 text-green-dark">
           🌍 We plant 1 tree for every order placed.
         </p>

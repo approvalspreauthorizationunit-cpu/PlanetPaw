@@ -1,20 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { products } from '../data/products';
+import { fetchActiveProducts, toFrontendProduct } from '../lib/DropShippingService';
+import { Product } from '../data/products';
 import ProductCard from '../components/ProductCard';
 import AnimatedCounter from '../components/AnimatedCounter';
 import ImpactCalculator from '../components/ImpactCalculator';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Leaf, ShieldCheck, HeartHandshake } from 'lucide-react';
+import { ArrowRight, ShieldCheck, HeartHandshake } from 'lucide-react';
+import NaturalLogo from '../components/NaturalLogo';
 
 export default function Home() {
   const [loading, setLoading] = useState(true);
-  const featuredProducts = products.slice(0, 8);
+  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [emailSubscribed, setEmailSubscribed] = useState(false);
 
   useEffect(() => {
-    // 1.5s loading screen simulate
-    const timer = setTimeout(() => setLoading(false), 1500);
-    return () => clearTimeout(timer);
+    fetchActiveProducts().then(prods => {
+      setFeaturedProducts(prods.slice(0, 8).map(p => toFrontendProduct(p) as any));
+      setTimeout(() => setLoading(false), 500);
+    });
   }, []);
 
   const handleSubscribe = (e: React.FormEvent) => {
@@ -25,8 +28,8 @@ export default function Home() {
   if (loading) {
     return (
       <div className="fixed inset-0 bg-soft-cream flex flex-col items-center justify-center z-[100] transition-opacity duration-500">
-        <Leaf className="w-16 h-16 text-green-mid animate-spin-slow mb-6" />
-        <h1 className="font-serif text-4xl font-bold tracking-tight text-green-dark">PlanetPaw</h1>
+        <NaturalLogo className="w-16 h-16 text-green-mid animate-spin-slow mb-6" />
+        <h1 className="font-serif text-4xl font-bold tracking-tighter text-green-dark uppercase">Natural</h1>
       </div>
     );
   }
@@ -80,21 +83,26 @@ export default function Home() {
       {/* Value Props */}
       <section className="relative z-10 bg-white/60 backdrop-blur-md py-16 border-y border-white/50 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="flex flex-col items-center text-center p-6 rounded-2xl hover:-translate-y-2 transition-transform duration-300">
               <ShieldCheck className="w-12 h-12 text-green-mid mb-4" />
               <h3 className="text-xl font-serif font-bold mb-2">Eco-Certified</h3>
-              <p className="text-gray-600">Every product meets strict sustainability and quality standards.</p>
+              <p className="text-gray-600 text-sm">Every product meets strict sustainability and quality standards.</p>
+            </div>
+            <div className="flex flex-col items-center text-center p-6 rounded-2xl hover:-translate-y-2 transition-transform duration-300">
+              <div className="w-12 h-12 flex items-center justify-center text-3xl mb-4">🌍</div>
+              <h3 className="text-xl font-serif font-bold mb-2">Global Shipping</h3>
+              <p className="text-gray-600 text-sm">Eco-friendly delivery to over 50+ countries worldwide.</p>
             </div>
             <div className="flex flex-col items-center text-center p-6 rounded-2xl hover:-translate-y-2 transition-transform duration-300">
               <div className="w-12 h-12 flex items-center justify-center text-3xl mb-4">♻️</div>
               <h3 className="text-xl font-serif font-bold mb-2">Zero Waste</h3>
-              <p className="text-gray-600">Orders shipped in 100% plastic-free, compostable packaging.</p>
+              <p className="text-gray-600 text-sm">Orders shipped in 100% plastic-free, compostable packaging.</p>
             </div>
             <div className="flex flex-col items-center text-center p-6 rounded-2xl hover:-translate-y-2 transition-transform duration-300">
               <HeartHandshake className="w-12 h-12 text-earth-brown mb-4" />
               <h3 className="text-xl font-serif font-bold mb-2">1% for the Planet</h3>
-              <p className="text-gray-600">1% of every sale funds global reforestation projects immediately.</p>
+              <p className="text-gray-600 text-sm">1% of sale funds global reforestation projects immediately.</p>
             </div>
           </div>
         </div>
@@ -128,7 +136,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="bg-white/80 backdrop-blur-sm border border-white p-8 rounded-2xl shadow-sm">
               <div className="flex text-yellow-500 mb-4">{'⭐⭐⭐⭐⭐'}</div>
-              <p className="text-gray-800 italic mb-6 text-lg leading-relaxed">"I switched to PlanetPaw's beeswax wraps 6 months ago and haven't bought plastic wrap since. Amazing quality!"</p>
+              <p className="text-gray-800 italic mb-6 text-lg leading-relaxed">"I switched to Natural's beeswax wraps 6 months ago and haven't bought plastic wrap since. Amazing quality!"</p>
               <div className="font-medium text-gray-900">— Sarah M., California</div>
             </div>
             <div className="bg-white/80 backdrop-blur-sm border border-white p-8 rounded-2xl shadow-sm">
