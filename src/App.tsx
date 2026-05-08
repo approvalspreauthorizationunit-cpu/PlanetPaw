@@ -11,6 +11,9 @@ import Shipping from './pages/Shipping';
 import Contact from './pages/Contact';
 import Checkout from './pages/Checkout';
 import Admin from './pages/Admin';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsOfService from './pages/TermsOfService';
+import FAQ from './pages/FAQ';
 import Chatbot from './components/Chatbot';
 
 const paypalOptions = {
@@ -49,6 +52,9 @@ export default function App() {
                 </PayPalScriptProvider>
               } />
               <Route path="/admin" element={<Admin />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              <Route path="/terms-of-service" element={<TermsOfService />} />
+              <Route path="/faq" element={<FAQ />} />
             </Routes>
           </main>
           <Footer />

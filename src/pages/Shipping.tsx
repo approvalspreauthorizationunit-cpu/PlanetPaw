@@ -46,7 +46,7 @@ export default function Shipping() {
             <strong>How to Return:</strong>
           </p>
           <ol className="list-decimal pl-5 space-y-2 mt-2">
-            <li>Email our team at <code>hello@planetpaw.com</code> with your order number.</li>
+            <li>Email our team at <code>naturalshop937@gmail.com</code> with your order number.</li>
             <li>We will provide a pre-paid return shipping label.</li>
             <li>Pack the item in its original (or similar compostable) box.</li>
             <li>Drop it off at your local postal carrier.</li>

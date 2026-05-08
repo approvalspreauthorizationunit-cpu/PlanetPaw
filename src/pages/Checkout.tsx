@@ -378,9 +378,7 @@ export default function Checkout() {
                       onCancel={onCancel}
                     />
                     <div className="flex items-center justify-center gap-4 mt-6 text-[10px] text-gray-400 font-bold uppercase tracking-widest">
-                      <span className="flex items-center gap-1"><ShieldCheck className="w-3 h-3" /> SSL SECURE</span>
-                      <span>•</span>
-                      <span>Verified by PayPal</span>
+                      <span className="flex items-center gap-1"><ShieldCheck className="w-3 h-3" /> Payment secured by Paypal.</span>
                     </div>
                   </div>
                 </div>
@@ -443,7 +441,7 @@ export default function Checkout() {
             </div>
 
             <div className="mt-8 flex items-center justify-center gap-2 text-xs text-gray-400 font-medium">
-              <ShieldCheck className="w-4 h-4 text-green-mid" /> 256-bit SSL Card Verification Secured
+              <ShieldCheck className="w-4 h-4 text-green-mid" /> Payment secured by Paypal.
             </div>
           </div>
         </div>

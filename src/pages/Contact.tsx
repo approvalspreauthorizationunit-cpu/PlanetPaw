@@ -68,7 +68,7 @@ export default function Contact() {
             <div className="space-y-4 text-gray-600">
               <p className="flex items-center gap-3">
                 <Mail className="w-5 h-5 text-green-dark" />
-                <a href="mailto:hello@planetpaw.com" className="hover:text-green-dark transition-colors">hello@planetpaw.com</a>
+                <a href="mailto:naturalshop937@gmail.com" className="hover:text-green-dark transition-colors">naturalshop937@gmail.com</a>
               </p>
               <p className="flex items-center gap-3">
                 <MapPin className="w-5 h-5 text-green-dark" />

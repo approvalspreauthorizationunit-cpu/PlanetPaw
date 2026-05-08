@@ -154,9 +154,9 @@ export function Footer() {
           <h4 className="font-medium text-gray-900 mb-4 uppercase tracking-wider text-sm">Support</h4>
           <ul className="space-y-3 text-sm">
             <li><Link to="/shipping" className="hover:text-green-mid">Shipping & Returns</Link></li>
-            <li><a href="#" className="hover:text-green-mid">Privacy Policy</a></li>
-            <li><a href="#" className="hover:text-green-mid">Terms of Service</a></li>
-            <li><a href="#" className="hover:text-green-mid">FAQ</a></li>
+            <li><Link to="/privacy-policy" className="hover:text-green-mid">Privacy Policy</Link></li>
+            <li><Link to="/terms-of-service" className="hover:text-green-mid">Terms of Service</Link></li>
+            <li><Link to="/faq" className="hover:text-green-mid">FAQ</Link></li>
           </ul>
         </div>
         
@@ -175,7 +175,7 @@ export function Footer() {
              </a>
           </div>
           <div className="text-sm font-medium text-gray-500 bg-gray-50 px-3 py-2 inline-block rounded-md border border-gray-200">
-            🔒 Secured by Payoneer
+            🔒 Secured by PayPal
           </div>
         </div>
       </div>
