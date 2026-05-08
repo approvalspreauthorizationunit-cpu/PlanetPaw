@@ -16,7 +16,7 @@ import Chatbot from './components/Chatbot';
 import { fallbackContents } from './data/defaultContent';
 
 const paypalOptions = {
-  clientId: import.meta.env.VITE_PAYPAL_CLIENT_ID?.trim() || "sb",
+  clientId: import.meta.env.VITE_SANDBOX_PAYPAL_CLIENT_ID?.trim() || import.meta.env.VITE_LIVE_PAYPAL_CLIENT_ID?.trim() || import.meta.env.VITE_PAYPAL_CLIENT_ID?.trim() || "sb",
   currency: "USD",
   intent: "capture",
   components: "buttons"
