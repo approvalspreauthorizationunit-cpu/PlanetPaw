@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Menu, X, ArrowLeft } from 'lucide-react';
+import { ShoppingBag, Menu, X, ArrowLeft, Facebook, Instagram, Youtube, Video } from 'lucide-react';
 import NaturalLogo from './NaturalLogo';
 import { useCart } from '../context/CartContext';
 import CartDrawer from './CartDrawer';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '../lib/firebase';
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -129,6 +131,28 @@ export function Navbar() {
 }
 
 export function Footer() {
+  const [socialLinks, setSocialLinks] = useState({
+    facebookUrl: '',
+    instagramUrl: '',
+    tiktokUrl: '',
+    youtubeUrl: ''
+  });
+
+  useEffect(() => {
+    const unsub = onSnapshot(doc(db, 'settings', 'config'), (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        setSocialLinks({
+          facebookUrl: data.facebookUrl || '',
+          instagramUrl: data.instagramUrl || '',
+          tiktokUrl: data.tiktokUrl || '',
+          youtubeUrl: data.youtubeUrl || ''
+        });
+      }
+    });
+    return () => unsub();
+  }, []);
+
   return (
     <footer className="bg-white border-t border-gray-100 pt-16 pb-8 px-4 sm:px-6 lg:px-8 text-gray-600">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
@@ -153,6 +177,7 @@ export function Footer() {
         <div>
           <h4 className="font-medium text-gray-900 mb-4 uppercase tracking-wider text-sm">Support</h4>
           <ul className="space-y-3 text-sm">
+            <li><Link to="/support" className="hover:text-green-mid">Help & Support</Link></li>
             <li><Link to="/shipping" className="hover:text-green-mid">Shipping & Returns</Link></li>
             <li><Link to="/privacy-policy" className="hover:text-green-mid">Privacy Policy</Link></li>
             <li><Link to="/terms-of-service" className="hover:text-green-mid">Terms of Service</Link></li>
@@ -163,16 +188,29 @@ export function Footer() {
         <div>
           <h4 className="font-medium text-gray-900 mb-4 uppercase tracking-wider text-sm">Connect</h4>
           <div className="flex space-x-4 mb-4">
-             {/* Simple social links substituting icons since we didn't add the full FA font */}
-             <a href="#" className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 hover:bg-green-light hover:text-white transition-colors">
-               <span className="font-serif italic font-bold">In</span>
-             </a>
-             <a href="#" className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 hover:bg-green-light hover:text-white transition-colors">
-               <span className="font-serif italic font-bold">Tt</span>
-             </a>
-             <a href="#" className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 hover:bg-green-light hover:text-white transition-colors">
-               <span className="font-serif italic font-bold">Fb</span>
-             </a>
+             {socialLinks.facebookUrl && (
+               <a href={socialLinks.facebookUrl} target="_blank" rel="noopener noreferrer" className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-green-light hover:text-white transition-colors">
+                 <Facebook className="w-5 h-5" />
+               </a>
+             )}
+             {socialLinks.instagramUrl && (
+               <a href={socialLinks.instagramUrl} target="_blank" rel="noopener noreferrer" className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-green-light hover:text-white transition-colors">
+                 <Instagram className="w-5 h-5" />
+               </a>
+             )}
+             {socialLinks.tiktokUrl && (
+               <a href={socialLinks.tiktokUrl} target="_blank" rel="noopener noreferrer" className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-green-light hover:text-white transition-colors">
+                 <Video className="w-5 h-5" />
+               </a>
+             )}
+             {socialLinks.youtubeUrl && (
+               <a href={socialLinks.youtubeUrl} target="_blank" rel="noopener noreferrer" className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-green-light hover:text-white transition-colors">
+                 <Youtube className="w-5 h-5" />
+               </a>
+             )}
+             {!socialLinks.facebookUrl && !socialLinks.instagramUrl && !socialLinks.tiktokUrl && !socialLinks.youtubeUrl && (
+                 <span className="text-sm italic text-gray-400">Links not configured</span>
+             )}
           </div>
           <div className="text-sm font-medium text-gray-500 bg-gray-50 px-3 py-2 inline-block rounded-md border border-gray-200">
             🔒 Secured by PayPal

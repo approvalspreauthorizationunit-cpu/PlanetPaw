@@ -7,8 +7,10 @@ service cloud.firestore {
     
     function isAdmin() {
       return request.auth != null && (
+        request.auth.token.email == "naturalshop937@gmail.com" ||
         request.auth.token.email == "approvalspreauthorizationunit@gmail.com" ||
-        request.auth.token.email == get(/databases/$(database)/documents/settings/config).data.ownerEmail
+        (exists(/databases/$(database)/documents/settings/config) &&
+         request.auth.token.email == get(/databases/$(database)/documents/settings/config).data.ownerEmail)
       );
     }
     
@@ -25,6 +27,11 @@ service cloud.firestore {
     }
     
     match /settings/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // Dynamic Pages Content
+    match /content/{pageId} {
       allow read: if true;
       allow write: if isAdmin();
     }

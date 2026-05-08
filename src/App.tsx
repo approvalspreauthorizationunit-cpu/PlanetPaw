@@ -7,14 +7,13 @@ import Home from './pages/Home';
 import Shop from './pages/Shop';
 import ProductDetail from './pages/ProductDetail';
 import About from './pages/About';
-import Shipping from './pages/Shipping';
 import Contact from './pages/Contact';
 import Checkout from './pages/Checkout';
 import Admin from './pages/Admin';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import TermsOfService from './pages/TermsOfService';
-import FAQ from './pages/FAQ';
+import DynamicPage from './pages/DynamicPage';
 import Chatbot from './components/Chatbot';
+
+import { fallbackContents } from './data/defaultContent';
 
 const paypalOptions = {
   clientId: import.meta.env.VITE_PAYPAL_CLIENT_ID?.trim() || "sb",
@@ -44,7 +43,6 @@ export default function App() {
               <Route path="/shop" element={<Shop />} />
               <Route path="/product/:id" element={<ProductDetail />} />
               <Route path="/about" element={<About />} />
-              <Route path="/shipping" element={<Shipping />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/checkout" element={
                 <PayPalScriptProvider options={paypalOptions}>
@@ -52,9 +50,11 @@ export default function App() {
                 </PayPalScriptProvider>
               } />
               <Route path="/admin" element={<Admin />} />
-              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-              <Route path="/terms-of-service" element={<TermsOfService />} />
-              <Route path="/faq" element={<FAQ />} />
+              <Route path="/support" element={<DynamicPage pageId="support" title="Support" fallbackContent={fallbackContents['support']} />} />
+              <Route path="/shipping" element={<DynamicPage pageId="shipping-returns" title="Shipping & Returns" fallbackContent={fallbackContents['shipping-returns']} />} />
+              <Route path="/privacy-policy" element={<DynamicPage pageId="privacy-policy" title="Privacy Policy" fallbackContent={fallbackContents['privacy-policy']} />} />
+              <Route path="/terms-of-service" element={<DynamicPage pageId="terms-of-service" title="Terms of Service" fallbackContent={fallbackContents['terms-of-service']} />} />
+              <Route path="/faq" element={<DynamicPage pageId="faq" title="FAQ" fallbackContent={fallbackContents['faq']} />} />
             </Routes>
           </main>
           <Footer />

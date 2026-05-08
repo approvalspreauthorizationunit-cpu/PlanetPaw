@@ -5,14 +5,18 @@ import { db, auth } from '../lib/firebase';
 import { DropOrder, DropProduct } from '../lib/DropShippingService';
 import { products as sampleProducts } from '../data/products';
 
+import { fallbackContents } from '../data/defaultContent';
+
 export default function Admin() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'products' | 'settings'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'products' | 'settings' | 'content'>('overview');
   
   // Data
   const [orders, setOrders] = useState<DropOrder[]>([]);
   const [products, setProducts] = useState<DropProduct[]>([]);
   const [settings, setSettings] = useState<any>({});
+  const [pageContent, setPageContent] = useState<string>('');
+  const [selectedPageContent, setSelectedPageContent] = useState<string>('faq');
   
   // Modals
   const [selectedOrder, setSelectedOrder] = useState<DropOrder | null>(null);
@@ -34,21 +38,31 @@ export default function Admin() {
     const qOrders = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
     const unsubOrders = onSnapshot(qOrders, (snap) => {
       setOrders(snap.docs.map(d => ({ ...d.data(), id: d.id }) as DropOrder));
+    }, (error) => {
+      console.error("Orders listener error:", error);
+      if (error.message.includes('permission-denied') || error.code === 'permission-denied') {
+        alert("Access denied. Please ensure you are logged in with an authorized admin account.");
+      }
     });
 
     const unsubProducts = onSnapshot(collection(db, 'products'), (snap) => {
       setProducts(snap.docs.map(d => ({ ...d.data(), id: d.id }) as DropProduct));
+    }, (error) => {
+      console.error("Products listener error:", error);
     });
 
-    onSnapshot(doc(db, 'settings', 'config'), (docSnap) => {
+    const unsubSettings = onSnapshot(doc(db, 'settings', 'config'), (docSnap) => {
       if (docSnap.exists()) {
         setSettings(docSnap.data());
       }
+    }, (error) => {
+      console.error("Settings listener error:", error);
     });
 
     return () => {
       unsubOrders();
       unsubProducts();
+      unsubSettings();
     };
   };
 
@@ -194,6 +208,32 @@ export default function Admin() {
     window.location.reload();
   };
 
+  const handleSavePageContent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await setDoc(doc(db, 'content', selectedPageContent), { text: pageContent });
+      alert("Content saved successfully!");
+    } catch (error) {
+      console.error("Error saving content:", error);
+      alert("Failed to save content.");
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'content') {
+      const fetchContent = async () => {
+        const docRef = doc(db, 'content', selectedPageContent);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists() && docSnap.data().text) {
+          setPageContent(docSnap.data().text);
+        } else {
+          setPageContent(fallbackContents[selectedPageContent] || '');
+        }
+      };
+      fetchContent();
+    }
+  }, [activeTab, selectedPageContent]);
+
   if (!isAuthenticated) {
     return (
       <div className="pt-40 min-h-screen flex items-center justify-center bg-gray-50">
@@ -217,6 +257,7 @@ export default function Admin() {
         <button onClick={() => setActiveTab('overview')} className={`text-left px-4 py-3 rounded-lg font-medium ${activeTab === 'overview' ? 'bg-green-50 text-green-dark' : 'text-gray-600'}`}>📊 Overview</button>
         <button onClick={() => setActiveTab('orders')} className={`text-left px-4 py-3 rounded-lg font-medium ${activeTab === 'orders' ? 'bg-green-50 text-green-dark' : 'text-gray-600'}`}>📦 Orders {newOrdersCount > 0 && <span className="ml-2 bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">{newOrdersCount}</span>}</button>
         <button onClick={() => setActiveTab('products')} className={`text-left px-4 py-3 rounded-lg font-medium ${activeTab === 'products' ? 'bg-green-50 text-green-dark' : 'text-gray-600'}`}>🛍️ Products</button>
+        <button onClick={() => setActiveTab('content')} className={`text-left px-4 py-3 rounded-lg font-medium ${activeTab === 'content' ? 'bg-green-50 text-green-dark' : 'text-gray-600'}`}>📄 Terms Content</button>
         <button onClick={() => setActiveTab('settings')} className={`text-left px-4 py-3 rounded-lg font-medium ${activeTab === 'settings' ? 'bg-green-50 text-green-dark' : 'text-gray-600'}`}>⚙️ Settings</button>
       </div>
 
@@ -339,8 +380,62 @@ export default function Admin() {
                 <label className="block text-sm font-bold text-gray-700 mb-1">Admin Owner Email (Google Login)</label>
                 <input type="email" value={settings.ownerEmail || ''} onChange={e => setSettings({...settings, ownerEmail: e.target.value})} className="w-full px-4 py-2 border rounded-lg" placeholder="admin@example.com" />
               </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-1">Facebook URL</label>
+                  <input type="url" value={settings.facebookUrl || ''} onChange={e => setSettings({...settings, facebookUrl: e.target.value})} className="w-full px-4 py-2 border rounded-lg" placeholder="https://facebook.com/..." />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-1">Instagram URL</label>
+                  <input type="url" value={settings.instagramUrl || ''} onChange={e => setSettings({...settings, instagramUrl: e.target.value})} className="w-full px-4 py-2 border rounded-lg" placeholder="https://instagram.com/..." />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-1">TikTok URL</label>
+                  <input type="url" value={settings.tiktokUrl || ''} onChange={e => setSettings({...settings, tiktokUrl: e.target.value})} className="w-full px-4 py-2 border rounded-lg" placeholder="https://tiktok.com/@..." />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-1">YouTube URL</label>
+                  <input type="url" value={settings.youtubeUrl || ''} onChange={e => setSettings({...settings, youtubeUrl: e.target.value})} className="w-full px-4 py-2 border rounded-lg" placeholder="https://youtube.com/..." />
+                </div>
+              </div>
               <button type="submit" className="px-6 py-3 bg-green-dark text-white rounded-lg font-bold">Save Settings</button>
             </form>
+          </div>
+        )}
+
+        {activeTab === 'content' && (
+          <div className="max-w-4xl">
+            <h2 className="text-2xl font-bold font-serif mb-6">Terms Content</h2>
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+              <div className="mb-6 flex gap-2 flex-wrap">
+                {['faq', 'support', 'shipping-returns', 'privacy-policy', 'terms-of-service'].map((pageId) => (
+                  <button 
+                    key={pageId}
+                    onClick={() => setSelectedPageContent(pageId)}
+                    className={`px-4 py-2 rounded font-medium ${selectedPageContent === pageId ? 'bg-green-dark text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                  >
+                    {pageId.replace('-', ' ').toUpperCase()}
+                  </button>
+                ))}
+              </div>
+              <form onSubmit={handleSavePageContent} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    Markdown Content for: <span className="text-green-dark font-mono">{selectedPageContent}</span>
+                  </label>
+                  <textarea 
+                    value={pageContent} 
+                    onChange={(e) => setPageContent(e.target.value)} 
+                    rows={15}
+                    className="w-full px-4 py-3 border rounded-lg font-mono text-sm"
+                    placeholder="Enter support markdown content here..."
+                  />
+                </div>
+                <button type="submit" className="px-6 py-3 bg-green-dark text-white rounded-lg font-bold">
+                  Save Document
+                </button>
+              </form>
+            </div>
           </div>
         )}
 
