@@ -351,11 +351,6 @@ export default function Chatbot() {
               <Send className="w-4 h-4 relative right-[1px]" />
             </button>
           </div>
-          <div className="text-center mt-2">
-            <span className="text-[10px] text-gray-400">
-              Powered by AI Studio & Gemini
-            </span>
-          </div>
         </div>
       </div>
     </>
