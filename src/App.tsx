@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { PayPalScriptProvider } from "@paypal/react-paypal-js";
+import ReactGA from 'react-ga4';
 import { Navbar, Footer } from './components/Layout';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
@@ -15,6 +16,11 @@ import Chatbot from './components/Chatbot';
 
 import { fallbackContents } from './data/defaultContent';
 
+const gaMeasurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
+if (gaMeasurementId) {
+  ReactGA.initialize(gaMeasurementId);
+}
+
 const paypalOptions = {
   clientId: import.meta.env.VITE_SANDBOX_PAYPAL_CLIENT_ID?.trim() || import.meta.env.VITE_LIVE_PAYPAL_CLIENT_ID?.trim() || import.meta.env.VITE_PAYPAL_CLIENT_ID?.trim() || "sb",
   currency: "USD",
@@ -22,10 +28,13 @@ const paypalOptions = {
   components: "buttons"
 };
 
-function ScrollToTop() {
+function TrackingAndScroll() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (gaMeasurementId) {
+      ReactGA.send({ hitType: "pageview", page: pathname });
+    }
   }, [pathname]);
   return null;
 }
@@ -34,7 +43,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <CartProvider>
-        <ScrollToTop />
+        <TrackingAndScroll />
         <div className="flex flex-col min-h-screen">
           <Navbar />
           <main className="flex-grow">
