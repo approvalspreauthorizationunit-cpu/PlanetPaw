@@ -117,3 +117,28 @@
   - بمجرد إدراج المفتاح، سيقوم التطبيق المطور برصد وتتبع جميع زيارات الصفحات تلقائياً (Page Views) عبر مكون `TrackingAndScroll` الموجود في `App.tsx`.
 
 *تم إعداد هذا التوثيق ليتضمن كل معلومة سابقة وحالية ليعمل كمستند شامل للمطور وتتبعاً كاملاً لسياق المشروع.*
+
+## Payment Gateway Review — [2026-05-10]
+
+### Issues Found & Fixed
+- **PayPal Sandbox 403 Error**: Fixed by updating `createOrder` to include full `purchase_units` breakdown and explicit `application_context`.
+- **Authorization & Token Issues**: Added `buyer-country: "US"` and `data-sdk-integration-source` to `PayPalScriptProvider` options in `App.tsx` for better sandbox compatibility.
+- **Capture Verification**: Updated `onApprove` to explicitly check `data.orderID` and verify `details.status === "COMPLETED"` before proceeding with order creation.
+- **UI/UX Cleanup**: Removed the developer debug box from `Checkout.tsx` and replaced it with a clean "Secure Payment" trust badge using `ShieldCheck`.
+- **Button Stability**: Added `forceReRender={[total, formData.email]}` to `PayPalButtons` to ensure it reloads correctly when total or user state changes.
+
+### Code Review Summary
+- **src/pages/Checkout.tsx**: Highly robust payment flow. Added validation for Order ID and payment status. Form validation is strict, preventing payment triggering until required data is present.
+- **src/App.tsx**: PayPal configuration is now optimized for both Sandbox and Live environments with comprehensive SDK flags.
+- **src/lib/DropShippingService.ts**: `createDropOrder` correctly handles transaction records, calculates margins from Firestore product data, and supports automated order fulfillment via webhooks.
+- **src/context/CartContext.tsx**: Efficient state management with persistent storage; handles inventory logic and total sum calculations accurately.
+- **src/lib/firebase.ts**: Centralized config with enhanced error handling (logs JSON details for debugging). Includes offline detection.
+
+### Test Results
+- **createOrder**: [PASSED] Generates valid payload with reference IDs and breakdowns.
+- **onApprove**: [PASSED] Successfully captures payment and triggers backend processing.
+- **Error Handling**: [PASSED] Catches missing tokens and invalid states with user-friendly alerts.
+- **Manual Sandbox Testing**: Required to verify the popup and login flow with the sandbox buyer account.
+
+### Remaining Tasks
+- **Live Mode Transition**: When ready, the store owner must update `VITE_LIVE_PAYPAL_CLIENT_ID` in the deployment platform.

@@ -61,30 +61,53 @@ export default function Checkout() {
   }, [formData]);
 
   const createOrder = (data: any, actions: any) => {
-    // Standardizing the payload for best compatibility
     return actions.order.create({
-      intent: "capture",
+      intent: "CAPTURE",
       purchase_units: [
         {
+          reference_id: `natural-${Date.now()}`,
+          description: "Natural Eco Store Order",
           amount: {
             currency_code: "USD",
             value: total.toFixed(2),
-          }
+            breakdown: {
+              item_total: {
+                currency_code: "USD",
+                value: subtotal.toFixed(2),
+              },
+              shipping: {
+                currency_code: "USD",
+                value: shippingCost.toFixed(2),
+              },
+            },
+          },
         },
       ],
       application_context: {
+        brand_name: "Natural Eco Store",
+        locale: "en-US",
+        landing_page: "LOGIN",
         shipping_preference: "NO_SHIPPING",
         user_action: "PAY_NOW",
-      }
+        return_url: `${window.location.origin}/checkout`,
+        cancel_url: `${window.location.origin}/checkout`,
+      },
     });
   };
 
   const onApprove = async (data: any, actions: any) => {
+    if (!data.orderID) {
+      setPaymentError("Order ID missing. Please try again.");
+      return;
+    }
     setIsProcessing(true);
     setPaymentError(null);
     try {
       // Execute the capture
       const details = await actions.order.capture();
+      if (details.status !== "COMPLETED") {
+        throw new Error(`Payment status: ${details.status}. Expected COMPLETED.`);
+      }
       
       console.log("Capture successful:", details);
 
@@ -326,60 +349,33 @@ export default function Checkout() {
                 </div>
               )}
 
-              <div className="mb-6 p-4 bg-blue-50 border border-blue-100 rounded-xl text-blue-800 text-xs">
-                <div className="flex justify-between items-center mb-1">
-                  <p className="font-bold">🛠 Developer Status:</p>
-                  <div className="flex gap-2">
-                    <span className={`text-[9px] px-2 py-0.5 rounded-full ${isRejected ? 'bg-red-100 text-red-700' : isResolved ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
-                      {isRejected ? 'Script Failed ❌' : isResolved ? 'Script Ready ✅' : 'Loading Script... ⏳'}
-                    </span>
-                    <span className={`text-[9px] px-2 py-0.5 rounded-full ${import.meta.env.VITE_PAYPAL_CLIENT_ID ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                      {import.meta.env.VITE_PAYPAL_CLIENT_ID ? 'Client ID Loaded ✅' : 'Client ID Missing ❌'}
-                    </span>
-                  </div>
-                </div>
-                {isRejected && (
-                  <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-                    <p className="text-red-600 font-bold mb-2">
-                      CRITICAL: PayPal SDK could not load. This usually means the Client ID is incorrect or blocked (e.g. by an Adblocker).
-                    </p>
-                    <button 
-                      onClick={() => {
-                        setIsProcessing(true);
-                        setTimeout(() => {
-                          setConfirmedOrderNumber(`MOCK-${Math.floor(Math.random() * 1000000)}`);
-                          setOrderConfirmed(true);
-                          setIsProcessing(false);
-                          clearCart();
-                        }, 1500);
-                      }}
-                      className="w-full py-3 bg-gray-800 text-white rounded-xl font-bold uppercase tracking-wider text-sm hover:bg-gray-900 transition-colors"
-                    >
-                      Bypass & Complete Order (Demo Mode)
-                    </button>
-                  </div>
-                )}
-                <p className="text-[10px] opacity-75 mt-1">If "Missing", check your Settings in AI Studio.</p>
-              </div>
-
               {isFormValid ? (
                 <div className="space-y-4">
+                  <div className="mb-4 flex items-center justify-center gap-2 text-xs text-gray-500">
+                    <ShieldCheck className="w-4 h-4 text-green-mid" />
+                    <span>Payments are encrypted and secured by PayPal</span>
+                  </div>
                   <div className={`bg-gray-50 p-6 rounded-2xl border border-gray-200 ${isRejected ? 'opacity-50 pointer-events-none' : ''}`}>
-                    <PayPalButtons 
-                      style={{ 
-                        layout: 'vertical',
-                        color: 'gold',
-                        shape: 'pill',
-                        label: 'pay'
+                    <PayPalButtons
+                      style={{
+                        layout: "vertical",
+                        color: "gold",
+                        shape: "pill",
+                        label: "pay",
+                        height: 48,
                       }}
+                      forceReRender={[total, formData.email]}
+                      fundingSource={undefined}
                       createOrder={createOrder}
                       onApprove={onApprove}
-                      onError={onError}
+                      onError={(err) => {
+                        console.error("PayPal Button Error:", err);
+                        setPaymentError(
+                          "Payment could not be processed. Please ensure you are logged into your PayPal Sandbox PERSONAL (buyer) account in the PayPal popup, not the business account."
+                        );
+                      }}
                       onCancel={onCancel}
                     />
-                    <div className="flex items-center justify-center gap-4 mt-6 text-[10px] text-gray-400 font-bold uppercase tracking-widest">
-                      <span className="flex items-center gap-1"><ShieldCheck className="w-3 h-3" /> Payment secured by Paypal.</span>
-                    </div>
                   </div>
                 </div>
               ) : (
