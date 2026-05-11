@@ -118,9 +118,33 @@ export default function ProductDetail() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 mb-16">
         {/* Left: Images */}
-        <div className="space-y-4">
+        <div className="flex flex-col-reverse md:flex-row gap-4">
+          {/* Thumbnails */}
+          <div className="flex flex-row md:flex-col gap-4 overflow-x-auto md:overflow-y-auto w-full md:w-24 shrink-0 no-scrollbar pb-2 md:pb-0">
+            {product.images?.filter(Boolean).map((img, idx) => (
+              <div 
+                key={idx} 
+                onClick={() => { setActiveImage(img); setActiveTab('description'); }}
+                className={`aspect-square w-20 md:w-full shrink-0 rounded-xl overflow-hidden border-2 cursor-pointer transition-all
+                  ${activeImage === img && activeTab !== 'video' ? 'border-green-mid opacity-100 scale-105' : 'border-transparent opacity-60 hover:opacity-100 hover:border-gray-300'}`}
+              >
+                <img src={img} alt={`thumbnail ${idx}`} className="w-full h-full object-cover" />
+              </div>
+            ))}
+            {product.video && (
+              <div 
+                onClick={() => setActiveTab('video')}
+                className={`aspect-square w-20 md:w-full shrink-0 rounded-xl overflow-hidden border-2 flex items-center justify-center bg-gray-900 text-white cursor-pointer transition-all
+                  ${activeTab === 'video' ? 'border-green-mid opacity-100 scale-105' : 'border-transparent opacity-60 hover:opacity-100 hover:border-gray-500'}`}
+              >
+                <span className="font-bold text-xs">VIDEO</span>
+              </div>
+            )}
+          </div>
+
+          {/* Main Image */}
           <div 
-            className="aspect-square rounded-2xl overflow-hidden bg-white border border-gray-100 relative group"
+            className="aspect-square flex-1 rounded-2xl overflow-hidden bg-white border border-gray-100 relative group"
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
@@ -155,27 +179,6 @@ export default function ProductDetail() {
                 alt={product.name} 
                 className="w-full h-full object-cover origin-center hover:scale-105 transition-transform duration-700"
               />
-            )}
-          </div>
-          <div className="grid grid-cols-5 gap-4">
-            {product.images?.filter(Boolean).map((img, idx) => (
-              <div 
-                key={idx} 
-                onClick={() => { setActiveImage(img); setActiveTab('description'); }}
-                className={`aspect-square rounded-xl overflow-hidden border-2 cursor-pointer 
-                  ${activeImage === img && activeTab !== 'video' ? 'border-green-mid opacity-100' : 'border-transparent opacity-60 hover:opacity-100 hover:border-gray-300'}`}
-              >
-                <img src={img} alt={`thumbnail ${idx}`} className="w-full h-full object-cover" />
-              </div>
-            ))}
-            {product.video && (
-              <div 
-                onClick={() => setActiveTab('video')}
-                className={`aspect-square rounded-xl overflow-hidden border-2 flex items-center justify-center bg-gray-900 text-white cursor-pointer 
-                  ${activeTab === 'video' ? 'border-green-mid opacity-100' : 'border-transparent opacity-60 hover:opacity-100 hover:border-gray-500'}`}
-              >
-                <span className="font-bold text-xs">VIDEO</span>
-              </div>
             )}
           </div>
         </div>

@@ -118,6 +118,7 @@ export default function Admin() {
     description: '',
     myPrice: 0,
     supplierPrice: 0,
+    shippingCost: 0,
     supplierLink: '',
     supplierName: '',
     images: ['', '', '', '', ''],
@@ -157,7 +158,7 @@ export default function Admin() {
     try {
       const productData: any = {
         ...productForm,
-        profit: parseFloat(((productForm.myPrice || 0) - (productForm.supplierPrice || 0)).toFixed(2)),
+        profit: parseFloat(((productForm.myPrice || 0) - (productForm.supplierPrice || 0) - (productForm.shippingCost || 0)).toFixed(2)),
         images: productForm.images?.filter(img => img.trim() !== '') || [], // Remove empty images
         updatedAt: serverTimestamp(),
       };
@@ -340,7 +341,7 @@ export default function Admin() {
             <div className="bg-white rounded-xl shadow-sm overflow-x-auto border border-gray-100">
               <table className="w-full text-left">
                 <thead className="bg-gray-50 border-b border-gray-100">
-                  <tr><th className="px-6 py-3 text-gray-500 font-medium">Image</th><th className="px-6 py-3 text-gray-500 font-medium">Name</th><th className="px-6 py-3 text-gray-500 font-medium">Price</th><th className="px-6 py-3 text-gray-500 font-medium">Supplier Cost</th><th className="px-6 py-3 text-gray-500 font-medium">Profit</th><th className="px-6 py-3 text-gray-500 font-medium">Supplier Link</th><th className="px-6 py-3 text-gray-500 font-medium">Status</th><th className="px-6 py-3 text-gray-500 font-medium text-right">Actions</th></tr>
+                  <tr><th className="px-6 py-3 text-gray-500 font-medium">Image</th><th className="px-6 py-3 text-gray-500 font-medium">Name</th><th className="px-6 py-3 text-gray-500 font-medium">Price</th><th className="px-6 py-3 text-gray-500 font-medium">Supplier Cost</th><th className="px-6 py-3 text-gray-500 font-medium">Shipping Cost</th><th className="px-6 py-3 text-gray-500 font-medium">Profit</th><th className="px-6 py-3 text-gray-500 font-medium">Supplier Link</th><th className="px-6 py-3 text-gray-500 font-medium">Status</th><th className="px-6 py-3 text-gray-500 font-medium text-right">Actions</th></tr>
                 </thead>
                 <tbody>
                   {products.map(p => (
@@ -349,6 +350,7 @@ export default function Admin() {
                       <td className="px-6 py-4 font-medium max-w-xs truncate">{p.name}</td>
                       <td className="px-6 py-4">${p.myPrice}</td>
                       <td className="px-6 py-4 text-red-600">${p.supplierPrice}</td>
+                      <td className="px-6 py-4 text-orange-600">${p.shippingCost || 0}</td>
                       <td className="px-6 py-4 font-bold text-green-700">${p.profit}</td>
                       <td className="px-6 py-4 max-w-[150px] truncate"><a href={p.supplierLink} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">Link</a></td>
                       <td className="px-6 py-4"><span className={`px-2 py-1 rounded-full text-xs font-bold ${p.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>{p.isActive ? 'Active' : 'Hidden'}</span></td>
@@ -558,7 +560,7 @@ export default function Admin() {
                 <textarea required value={productForm.description || ''} onChange={e => setProductForm({...productForm, description: e.target.value})} className="w-full px-4 py-2 border rounded-lg" rows={3}></textarea>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-1">Price (Sale to Customer) ($)</label>
                   <input type="number" step="0.01" required value={productForm.myPrice || 0} onChange={e => setProductForm({...productForm, myPrice: parseFloat(e.target.value)})} className="w-full px-4 py-2 border rounded-lg" />
@@ -566,6 +568,10 @@ export default function Admin() {
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-1">Supplier Cost ($)</label>
                   <input type="number" step="0.01" required value={productForm.supplierPrice || 0} onChange={e => setProductForm({...productForm, supplierPrice: parseFloat(e.target.value)})} className="w-full px-4 py-2 border rounded-lg" />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-1">Shipping Cost ($)</label>
+                  <input type="number" step="0.01" value={productForm.shippingCost || 0} onChange={e => setProductForm({...productForm, shippingCost: parseFloat(e.target.value)})} className="w-full px-4 py-2 border rounded-lg" />
                 </div>
               </div>
 

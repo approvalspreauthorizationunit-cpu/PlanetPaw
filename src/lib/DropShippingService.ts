@@ -8,6 +8,7 @@ export interface DropProduct {
   description: string;
   myPrice: number;
   supplierPrice: number;
+  shippingCost?: number;
   profit: number;
   supplierLink: string;
   supplierName: string;
