@@ -86,6 +86,23 @@ export default function ProductDetail() {
     addToCart(product, quantity);
   };
 
+  const getEmbedUrl = (url: string) => {
+    try {
+      if (!url) return null;
+      let videoId = '';
+      if (url.includes('youtu.be/')) {
+        videoId = url.split('youtu.be/')[1].split('?')[0];
+      } else if (url.includes('youtube.com/watch')) {
+        const urlObj = new URL(url);
+        videoId = urlObj.searchParams.get('v') || '';
+      }
+      if (videoId) return `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1`;
+    } catch (e) {
+      // Ignore
+    }
+    return null;
+  };
+
   return (
     <div className="pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto animate-in fade-in">
       {/* Breadcrumb */}
@@ -116,13 +133,22 @@ export default function ProductDetail() {
               </div>
             )}
             {product.video && activeTab === 'video' ? (
-              <video 
-                src={product.video} 
-                className="w-full h-full object-cover" 
-                controls 
-                autoPlay 
-                muted 
-              />
+              getEmbedUrl(product.video) ? (
+                <iframe 
+                  src={getEmbedUrl(product.video)!} 
+                  className="w-full h-full object-cover"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                ></iframe>
+              ) : (
+                <video 
+                  src={product.video} 
+                  className="w-full h-full object-cover" 
+                  controls 
+                  autoPlay 
+                  muted 
+                />
+              )
             ) : (
               <img 
                 src={activeTab === 'video' ? product.image : (activeImage || product.image)} 
